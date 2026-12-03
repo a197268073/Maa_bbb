@@ -27,6 +27,8 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from .ChineseText import to_simplified
+
 # --------------------------------------------------------------------------
 # 1. 词缀知识表（游戏内词缀种类有限，全部在这里维护）
 # --------------------------------------------------------------------------
@@ -146,7 +148,7 @@ def normalize_text(text: object) -> str:
     """
     if text is None:
         return ""
-    s = unicodedata.normalize("NFKC", str(text))
+    s = to_simplified(unicodedata.normalize("NFKC", str(text)))
     s = re.sub(r"\s+", "", s)
     return s
 
