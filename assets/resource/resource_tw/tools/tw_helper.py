@@ -225,9 +225,10 @@ def action_type(v):
 
 def expected_of(v):
     t, p = reco_of(v)
-    if isinstance(p, dict) and isinstance(p.get('expected'), list):
-        return p['expected']
-    return None
+    e = p.get('expected') if isinstance(p, dict) else None
+    if isinstance(e, str):  # expected 也可以寫成單一字串
+        e = [e]
+    return e if isinstance(e, list) else None
 
 
 # ---------------------------------------------------------------- 生成覆盖包
@@ -267,9 +268,14 @@ def to_tolerant(s):
     return ''.join(out), changed
 
 
+# expected 本身是正則；自檢前先去掉錨點與空白量詞，還原成畫面上的文字
+_RE_SYNTAX = re.compile(r'\\s[*+?]?|^\^|\$$')
+
+
 def _tolerant_ok(tol, *probes):
     """容错式必须仍然能匹配原来的串（以及繁体串），否则不许用"""
     for p in probes:
+        p = _RE_SYNTAX.sub('', p or '')
         if not p:
             continue
         try:
@@ -380,6 +386,22 @@ TASKS_DIR = os.path.join(APP, 'tasks')
 TASKS_BAK = os.path.join(APP, '繁中助手_任务备份')
 
 _ARR = re.compile(r'"expected"\s*:\s*\[')
+_STR = re.compile(r'("expected"\s*:\s*)("(?:[^"\\]|\\.)*")')
+
+
+def _wrap_string_expected(text):
+    """把單一字串的 expected 改成「簡體 + 容錯式」陣列；沒有簡繁差異或含佔位符的不動"""
+    count = 0
+
+    def repl(m):
+        nonlocal count
+        val = json.loads(m.group(2))
+        tol, ch = to_tolerant(val)
+        if '{' in val or not CJK.search(val) or not ch or not _tolerant_ok(tol, val, to_trad(val)[0]):
+            return m.group(0)
+        count += 1
+        return m.group(1) + '[' + m.group(2) + ', ' + json.dumps(tol, ensure_ascii=False) + ']'
+    return _STR.sub(repl, text), count
 
 
 def _scan_array(text, start):
@@ -450,6 +472,7 @@ def patch_task_files(log=print, dry=False):
                 text = open(path, encoding='utf-8-sig').read()
             except Exception:
                 continue
+            text, wrapped = _wrap_string_expected(text)
             inserts, pos = [], 0
             while True:
                 m = _ARR.search(text, pos)
@@ -479,9 +502,9 @@ def patch_task_files(log=print, dry=False):
                         existing.add(tc)
                         inserts.append((e, ', ' + json.dumps(tc, ensure_ascii=False)))
                 pos = end + 1
-            if not inserts:
+            if not inserts and not wrapped:
                 continue
-            stats[os.path.relpath(path, TASKS_DIR)] = len(inserts)
+            stats[os.path.relpath(path, TASKS_DIR)] = len(inserts) + wrapped
             if dry:
                 continue
             bak = os.path.join(TASKS_BAK, os.path.relpath(path, TASKS_DIR))
