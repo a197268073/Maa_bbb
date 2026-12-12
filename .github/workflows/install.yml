@@ -398,9 +398,8 @@ jobs:
           tag = """${{ needs.meta.outputs.tag }}"""
           interface["version"] = tag
           interface["title"] = f"识宝小助手 Oᴗoಣ | 版本号:{tag} | 自动乐土激情开发中"
-          # APK 上传到 MirrorChyan 的 Maa_bbb_exec；而 app 的更新检查读的是 PI 里的 rid，
-          # 不改的话它会去查桌面那个 Maa_bbb，拿不到 android 资源（只影响 Android 包，桌面端 interface.json 不动）
-          interface["mirrorchyan_rid"] = "Maa_bbb_exec"
+          # 台服 fork：不設定 mirrorchyan_rid，否則更新檢查會從 Mirror 醬抓到原版
+          interface.pop("mirrorchyan_rid", None)
           with open(interface_path, "w", encoding="utf-8") as handle:
               jsonc.dump(interface, handle, ensure_ascii=False, indent=4)
               handle.write("\n")

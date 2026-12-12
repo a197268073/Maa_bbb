@@ -15,7 +15,8 @@
 | `agent/custom/recongition/CrystalCorePurchase.py` | 新增：每日晶體核心購買前的數量檢查 |
 | `agent/CustomFile.py` | 登記上述檢查 |
 | `tests/test_crystal_core_purchase.py` | 新增：數量檢查的單元測試 |
-| `assets/interface.json` | 視窗比對加入「崩壞3rd」 |
+| `.github/workflows/install.yml` | Android 包不再使用原版的 Mirror 醬 ID |
+| `assets/interface.json` | 視窗比對加入「崩壞3rd」；更新來源改成自己的 fork |
 | `assets/resource/resource_tw/pipeline/繁中兼容.json` | 重建台服覆蓋包（自動產生，請勿手改） |
 | `assets/resource/resource_tw/tools/tw_helper.py` | 產生器支援單一字串的 `expected` 與含 `^`、`\s` 的正則 |
 | `assets/resource/resource_tw/tools/繁中助手_规则.json` | 補上 OpenCC 轉出的用詞；修正每日晶體核心流程 |
@@ -186,3 +187,12 @@
 | 1 | `点击主菜单处的出击` | 主畫面 | 簡中圖片能不能用；失敗就先重截 `通用/主页的出击.png` |
 | 2 | `洗词缀V2-主页-验证-词缀技能面板` | 聖痕的詞綴技能頁 | 覆蓋包的繁體 OCR 是否生效（只辨識，不點擊） |
 | 3 | `材料远征-点击减负` | 材料遠征關卡頁 | 台服用詞不同（精簡）時能否命中（會點下該按鈕） |
+
+## 6. 發版（自己的 fork）
+
+- 更新來源已改成 `a197268073/Maa_bbb`，並移除 `mirrorchyan_rid`。Mirror 醬的順位比 GitHub 高，留著會被更新成原版。**合併原版後要再確認這兩處沒有被改回去。**
+- tag 格式：`v<原版版本>_tw<次數>`，例如 `v1.13.23_tw1`。
+  - 必須是 `v1.` 開頭，否則工作流程會拒絕。
+  - 不要用 `-`：會被標成預先發行版，程式的更新檢查看不到。
+  - 不要包含 `ci` 或 `alpha`：程式會停用自動更新。
+- 不要用 `git push --tags`，會把本機的原版 tag 一起推上去。
