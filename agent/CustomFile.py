@@ -28,6 +28,7 @@ from agent.custom.action.ElysianIntegration import (
 
 
 from agent.custom.recongition.CheckResolution import CheckResolution
+from agent.custom.recongition.CrystalCorePurchase import CrystalCoreQuantityReady
 
 
 @AgentServer.custom_action("StartGameByPackage")
@@ -42,6 +43,11 @@ class ElysianConfigure_Cls(ElysianConfigure):
 
 @AgentServer.custom_action("ElysianBuffSync")
 class ElysianBuffSync_Cls(ElysianBuffSync):
+    pass
+
+
+@AgentServer.custom_recognition("CrystalCoreQuantityReady")
+class CrystalCoreQuantityReady_Cls(CrystalCoreQuantityReady):
     pass
 
 

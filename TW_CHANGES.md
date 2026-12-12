@@ -12,10 +12,13 @@
 | `agent/custom/utils/AffixRules.py` | 洗詞綴：比對前先轉簡體 |
 | `agent/custom/utils/ChineseText.py` | 新增：繁體轉簡體字表 |
 | `agent/custom/utils/ElysianPolicy.py` | 往世樂土：比對前先轉簡體 |
+| `agent/custom/recongition/CrystalCorePurchase.py` | 新增：每日晶體核心購買前的數量檢查 |
+| `agent/CustomFile.py` | 登記上述檢查 |
+| `tests/test_crystal_core_purchase.py` | 新增：數量檢查的單元測試 |
 | `assets/interface.json` | 視窗比對加入「崩壞3rd」 |
 | `assets/resource/resource_tw/pipeline/繁中兼容.json` | 重建台服覆蓋包（自動產生，請勿手改） |
 | `assets/resource/resource_tw/tools/tw_helper.py` | 產生器支援單一字串的 `expected` 與含 `^`、`\s` 的正則 |
-| `assets/resource/resource_tw/tools/繁中助手_规则.json` | 補上 OpenCC 轉出的用詞 |
+| `assets/resource/resource_tw/tools/繁中助手_规则.json` | 補上 OpenCC 轉出的用詞；修正每日晶體核心流程 |
 | `assets/tasks/周期性/冒险委托.json` | 加入「櫻色輪迴」 |
 | `assets/tasks/工具/克莱茵打灰.json` | 裝甲名加入繁體 |
 | `assets/tasks/日常/舰团/保税仓库.json` | 物品名加入繁體 |
@@ -31,6 +34,18 @@
 
 - `每日奖励领取-已处于每日任务领取界面-之一键领取`：比對文字已有繁體，但模擬測試沒命中，原因未查。
 - `记忆战场-挑战次数是否为0`：上游的正則 `.*次数^0` 本來就不可能命中，與台服無關，沒有改。
+
+### 每日晶體核心修正（2026-12-12）
+
+| 問題 | 原因 | 修正 |
+|---|---|---|
+| 只買了 1 個 | 辨識區包含加減按鈕，數量 1 被讀成 31，於是跳過「最大」 | 一定先按「最大」，再核對「今日已買 b/30」、數量與金額，數量等於 30−b 才點購買 |
+| 買完被判失敗 | 「您已購買成功」出現在 y=338，辨識區卻從 y=400 開始；之後流程回到主畫面又繼續找購買按鈕，直到逾時 | 擴大辨識區，最後以商店列表的 30/30（或已售罄）為準 |
+| 可能誤點購買（預防） | 打開商品時找的是 `140000`，會連「140000購買」按鈕一起命中 | 只認「普通晶體核心」正下方的價格 |
+
+- 日誌中的「學習晶片」「流體合金」「EXP」是商店列表的商品，不是獲得物品視窗。仍加了該視窗的處理：出現就先關閉，再核對 30/30。
+- 數量無法確認時（例如金幣不足以買滿）不會購買，會關閉視窗並顯示警告。
+- 以真正的框架與 OCR 模型模擬 16 種情境，全部通過。**尚未在遊戲裡實測。**
 
 ## 3. 要重截的圖片
 

@@ -1,7 +1,7 @@
 {
     // 本文件由「繁中助手」自动生成，请勿手改（改 繁中助手_规则.json 后重新「重建覆盖包」）
-    // 生成时间: 2026-12-03 22:57:49
-    // 节点数: 777
+    // 生成时间: 2026-12-12 22:17:22
+    // 节点数: 780
     // 1) OCR 的 expected 追加繁体候选（追加而非替换，简体环境不受影响）
     // 2) UI 的 Click 改成 LongPress + duration（Click 没有 duration 字段，框架写死按住 50ms）
     // 回滚：删除本目录，并在「繁中助手」里点「停用繁中兼容」
@@ -1245,19 +1245,26 @@
                 "[购購][买買]"
             ],
             "post_delay": 1400,
-            "max_hit": 3,
+            "recognition": "Custom",
+            "custom_recognition": "CrystalCoreQuantityReady",
+            "action": "LongPress",
+            "duration": 350,
+            "pre_delay": 200,
+            "max_hit": 2,
+            "timeout": 10000,
             "next": [
+                "繁中-晶体核心-获得物品弹窗",
                 "每日晶体核心-已售空",
                 "繁中-晶体核心-购买成功提示",
-                "每日晶体核心-点击购买",
+                "每日晶体核心-点击购买"
+            ],
+            "on_error": [
                 "繁中-晶体核心-购买未确认"
             ],
             "focus": {
-                "Node.Action.Succeeded": "点「购买」"
-            },
-            "action": "LongPress",
-            "duration": 350,
-            "pre_delay": 200
+                "Node.Recognition.Succeeded": "數量等於今日剩餘可買數量 → 準備購買",
+                "Node.Action.Succeeded": "點「購買」"
+            }
         },
         "换星石-点击进入背包": {
             "post_delay": 200
@@ -5968,22 +5975,13 @@
             "action": "DoNothing",
             "post_delay": 300,
             "next": [
-                "每日晶体核心-已售空",
                 "每日晶体核心-已进入晶体核心购买界面",
+                "每日晶体核心-已售空",
                 "[JumpBack]每日晶体核心-点击晶体核心价格",
                 "[JumpBack]每日晶体核心-滑动寻找晶体核心"
             ],
             "focus": {
                 "Node.Recognition.Succeeded": "确认已在「金幣商店」（看到灵魂结晶等独有商品）"
-            }
-        },
-        "每日晶体核心-数值不为1": {
-            "next": [
-                "每日晶体核心-已售空",
-                "[JumpBack]每日晶体核心-点击购买"
-            ],
-            "focus": {
-                "Node.Recognition.Succeeded": "购买数量已设好（非 1）→ 准备点购买"
             }
         },
         "繁中-晶体核心-购买未确认": {
@@ -5995,7 +5993,7 @@
                 "[JumpBack]点击返回主菜单"
             ],
             "focus": {
-                "Node.Recognition.Succeeded": "⚠ 点了购买但没变成已售罄 → 未能确认购买成功"
+                "Node.Recognition.Succeeded": "⚠ 已點購買，但沒看到 30/30 → 請自行確認"
             }
         },
         "繁中-模拟作战室-减负已确认": {
@@ -6030,10 +6028,10 @@
         "繁中-晶体核心-购买成功提示": {
             "recognition": "OCR",
             "roi": [
-                280,
                 400,
-                720,
-                130
+                300,
+                480,
+                230
             ],
             "expected": [
                 "您已購買成功",
@@ -6045,11 +6043,17 @@
             "action": "DoNothing",
             "post_delay": 400,
             "next": [
-                "每日晶体核心-已售空"
+                "繁中-晶体核心-获得物品弹窗",
+                "每日晶体核心-已售空",
+                "[JumpBack]每日晶体核心-滑动寻找晶体核心"
             ],
             "focus": {
                 "Node.Recognition.Succeeded": "✓ 看到「您已購買成功」提示"
-            }
+            },
+            "timeout": 10000,
+            "on_error": [
+                "繁中-晶体核心-购买未确认"
+            ]
         },
         "一元时序通行证-没货": {
             "focus": {
@@ -6086,11 +6090,42 @@
             }
         },
         "每日晶体核心-已售空": {
+            "recognition": "And",
+            "all_of": [
+                {
+                    "sub_name": "晶体核心名称",
+                    "recognition": "OCR",
+                    "roi": [
+                        240,
+                        78,
+                        1016,
+                        641
+                    ],
+                    "expected": [
+                        "^普通晶[体體]核心$"
+                    ]
+                },
+                {
+                    "recognition": "OCR",
+                    "roi": "晶体核心名称",
+                    "roi_offset": [
+                        -10,
+                        25,
+                        30,
+                        65
+                    ],
+                    "expected": [
+                        "(^|\\D)30/30$",
+                        "已售罄"
+                    ]
+                }
+            ],
+            "box_index": 1,
             "next": [
                 "繁中-晶体核心-收工"
             ],
             "focus": {
-                "Node.Recognition.Succeeded": "✓ 认到「已售罄」→ 今日已买满"
+                "Node.Recognition.Succeeded": "✓ 晶體核心已達每日上限 30/30"
             }
         },
         "点击玩法商店": {
@@ -6122,12 +6157,124 @@
             "action": "LongPress",
             "duration": 300,
             "pre_delay": 200,
-            "post_delay": 1000
+            "post_delay": 1000,
+            "recognition": "And",
+            "all_of": [
+                {
+                    "sub_name": "晶体核心名称",
+                    "recognition": "OCR",
+                    "roi": [
+                        240,
+                        78,
+                        1016,
+                        641
+                    ],
+                    "expected": [
+                        "^普通晶[体體]核心$"
+                    ]
+                },
+                {
+                    "recognition": "OCR",
+                    "roi": "晶体核心名称",
+                    "roi_offset": [
+                        -10,
+                        70,
+                        30,
+                        20
+                    ],
+                    "expected": [
+                        "^140000$"
+                    ]
+                }
+            ],
+            "box_index": 1
         },
         "每日晶体核心-点击最大": {
             "action": "LongPress",
             "duration": 300,
             "pre_delay": 200,
-            "post_delay": 1000
+            "post_delay": 1000,
+            "roi": [
+                590,
+                530,
+                110,
+                70
+            ],
+            "max_hit": 3,
+            "timeout": 10000,
+            "next": [
+                "每日晶体核心-金币不足",
+                "每日晶体核心-点击购买",
+                "每日晶体核心-点击最大"
+            ],
+            "on_error": [
+                "繁中-晶体核心-数量未达上限"
+            ],
+            "focus": {
+                "Node.Action.Succeeded": "點「最大」"
+            }
+        },
+        "每日晶体核心-滑动寻找晶体核心": {
+            "max_hit": 5
+        },
+        "每日晶体核心-已进入晶体核心购买界面": {
+            "next": [
+                "每日晶体核心-金币不足",
+                "每日晶体核心-点击最大"
+            ],
+            "on_error": [
+                "繁中-晶体核心-数量未达上限"
+            ]
+        },
+        "繁中-晶体核心-数量未达上限": {
+            "recognition": "DirectHit",
+            "action": "Click",
+            "target": [
+                1030,
+                108,
+                40,
+                38
+            ],
+            "post_delay": 1000,
+            "next": [
+                "成功进入游戏主菜单",
+                "[JumpBack]点击返回主菜单"
+            ],
+            "focus": {
+                "Node.Recognition.Succeeded": "⚠ 無法確認數量等於今日剩餘可買數量 → 不購買，關閉視窗"
+            }
+        },
+        "繁中-晶体核心-获得物品弹窗": {
+            "recognition": "OCR",
+            "roi": [
+                480,
+                110,
+                320,
+                90
+            ],
+            "expected": [
+                "^[获獲]得(物品|道具|[奖獎][励勵])"
+            ],
+            "action": "Click",
+            "target": [
+                603,
+                528,
+                81,
+                35
+            ],
+            "post_delay": 1000,
+            "timeout": 10000,
+            "next": [
+                "繁中-晶体核心-获得物品弹窗",
+                "每日晶体核心-已售空",
+                "[JumpBack]每日晶体核心-滑动寻找晶体核心"
+            ],
+            "max_hit": 3,
+            "on_error": [
+                "繁中-晶体核心-购买未确认"
+            ],
+            "focus": {
+                "Node.Recognition.Succeeded": "✓ 看到獲得物品視窗 → 關閉"
+            }
         }
 }
