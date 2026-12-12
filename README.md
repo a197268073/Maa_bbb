@@ -1,5 +1,14 @@
 <!-- markdownlint-disable MD033 MD041 -->
 
+> [!WARNING]
+> **台服自用版（繁體中文）**
+>
+> - 這是修改自 [miaojiuqing/Maa_bbb](https://github.com/miaojiuqing/Maa_bbb) 的個人自用版本，**不是官方版本**，只針對崩壞3rd 台服 PC 版調整。
+> - 其他伺服器請使用[原版](https://github.com/miaojiuqing/Maa_bbb/releases)。
+> - 使用本版遇到問題，請勿回報給原作者。
+> - 使用自動化工具可能違反遊戲條款，風險請自行承擔。
+> - 改動內容請見 [TW_CHANGES.md](TW_CHANGES.md)。
+
 > 本 Fork 的乐土开发分支在原项目基础上接入 MuMu 全自动往世乐土，目前适配窈窕谍影·华裳、神·寻梦者、浮生·渡尘之羽。合并范围见 [往世乐土合并说明](docs/往世乐土合并说明.md)，配置方法见 [往世乐土使用说明](docs/往世乐土使用说明.md)。原项目作者和鸣谢保留，新增流程仍需在新版环境中继续实测。
 
 <p align="center">
