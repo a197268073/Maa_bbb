@@ -1,7 +1,7 @@
 {
     // 本文件由「繁中助手」自动生成，请勿手改（改 繁中助手_规则.json 后重新「重建覆盖包」）
-    // 生成时间: 2026-12-12 22:32:41
-    // 节点数: 780
+    // 生成时间: 2026-12-13 09:51:09
+    // 节点数: 783
     // 1) OCR 的 expected 追加繁体候选（追加而非替换，简体环境不受影响）
     // 2) UI 的 Click 改成 LongPress + duration（Click 没有 duration 字段，框架写死按住 50ms）
     // 回滚：删除本目录，并在「繁中助手」里点「停用繁中兼容」
@@ -3284,7 +3284,49 @@
             "expected": [
                 ".*快捷补全道具",
                 ".*快捷[补補]全道具"
-            ]
+            ],
+            "recognition": "And",
+            "all_of": [
+                {
+                    "recognition": "OCR",
+                    "roi": [
+                        780,
+                        430,
+                        270,
+                        75
+                    ],
+                    "expected": [
+                        "快捷[补補][全齊齐]道具"
+                    ]
+                },
+                {
+                    "recognition": "OCR",
+                    "roi": [
+                        760,
+                        525,
+                        290,
+                        85
+                    ],
+                    "expected": [
+                        "^\\d{4,6}([购購][买買])?$"
+                    ]
+                }
+            ],
+            "box_index": 1,
+            "action": "LongPress",
+            "duration": 300,
+            "max_hit": 8,
+            "timeout": 8000,
+            "next": [
+                "繁中-舰团委托-补货完成",
+                "[JumpBack]繁中-舰团委托-获得物品弹窗"
+            ],
+            "on_error": [
+                "繁中-舰团委托-补货未完成"
+            ],
+            "focus": {
+                "Node.Recognition.Succeeded": "材料不足 → 看到「快捷補齊道具」購買視窗"
+            }
         },
         "舰团每日委托-提交委托物品": {
             "expected": [
@@ -5516,7 +5558,7 @@
             }
         },
         "舰团每日委托-防材料不足小节点": {
-            "max_hit": 2
+            "max_hit": 8
         },
         "繁中-模拟作战室-弹窗点确定": {
             "recognition": "OCR",
@@ -6275,6 +6317,65 @@
             ],
             "focus": {
                 "Node.Recognition.Succeeded": "✓ 看到獲得物品視窗 → 關閉"
+            }
+        },
+        "繁中-舰团委托-补货完成": {
+            "recognition": "ColorMatch",
+            "roi": [
+                831,
+                607,
+                230,
+                87
+            ],
+            "upper": [
+                255,
+                225,
+                75
+            ],
+            "lower": [
+                255,
+                225,
+                75
+            ],
+            "count": 5000,
+            "action": "DoNothing",
+            "focus": {
+                "Node.Recognition.Succeeded": "✓ 補貨完成，委託可以提交"
+            }
+        },
+        "繁中-舰团委托-获得物品弹窗": {
+            "recognition": "OCR",
+            "roi": [
+                480,
+                110,
+                320,
+                90
+            ],
+            "expected": [
+                "^[获獲]得(物品|道具|[奖獎][励勵])"
+            ],
+            "action": "Click",
+            "target": [
+                603,
+                528,
+                81,
+                35
+            ],
+            "post_delay": 800,
+            "focus": {
+                "Node.Recognition.Succeeded": "看到獲得物品視窗 → 關閉"
+            }
+        },
+        "繁中-舰团委托-补货未完成": {
+            "recognition": "DirectHit",
+            "action": "DoNothing",
+            "next": [
+                "返回主页后强制结束任务",
+                "[JumpBack]点击叉叉",
+                "[JumpBack]点击返回主菜单"
+            ],
+            "focus": {
+                "Node.Recognition.Succeeded": "⚠ 補貨後委託仍無法提交 → 不再購買，結束艦團委託，請自行確認"
             }
         }
 }
